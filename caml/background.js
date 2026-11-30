@@ -27,6 +27,12 @@ browser.contextMenus.create({
     contexts: ["action"]
 });
 
+browser.contextMenus.create({
+    id: "copy-richtext-link-context-menu",
+    title: "Copy as RichText Link",
+    contexts: ["action"]
+});
+
 function rgbToHex(color) {
     let r = null, g = null, b = null;
     if (color !== null && color.startsWith("#")) {
@@ -127,9 +133,12 @@ function replaceDelimiter(text, delimiterStart, delimiterStop, newDelimiter = "-
 }
 
 function sanitizeForTypeLink(text, typeOfLink = "markdown") {
-    if (typeOfLink === "html") {
-        text = replaceDelimiter(text, "\\>");
-        return replaceDelimiter(text, "\\<");
+    if (typeOfLink === "html" || typeOfLink === "richtext") {
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
     }
     text = replaceDelimiter(text, "\\[", "\\]");
     if (typeOfLink === "jira") {
@@ -178,10 +187,16 @@ function createLink(typeOfLink = "markdown") {
                 let formattedLink = `[${title}](${url.toString()})`;
                 if (typeOfLink === "jira") {
                     formattedLink = `[${title}|${url.toString()}]`;
-                } else if (typeOfLink === "html") {
+                } else if (typeOfLink === "html" || typeOfLink === "richtext") {
                     formattedLink = `<a href="${url.toString()}" title="${title}" target="_new">${title}</a>`;
                 }
-                navigator.clipboard.writeText(formattedLink).then(() => {
+                const writePromise = typeOfLink === "richtext"
+                    ? navigator.clipboard.write([new ClipboardItem({
+                        "text/html": new Blob([formattedLink], { type: "text/html" }),
+                        "text/plain": new Blob([url.toString()], { type: "text/plain" })
+                    })])
+                    : navigator.clipboard.writeText(formattedLink);
+                writePromise.then(() => {
                     console.log("Copied to clipboard:", formattedLink);
                     setIcon("active");
                     setTimeout(() => {
@@ -222,6 +237,18 @@ browser.commands.onCommand.addListener(function (command) {
 browser.contextMenus.onClicked.addListener(function (info) {
     if (info.menuItemId === "copy-html-link-context-menu") {
         createLink("html");
+    }
+});
+
+browser.commands.onCommand.addListener(function (command) {
+    if (command === "copy-richtext-link") {
+        createLink("richtext");
+    }
+});
+
+browser.contextMenus.onClicked.addListener(function (info) {
+    if (info.menuItemId === "copy-richtext-link-context-menu") {
+        createLink("richtext");
     }
 });
 

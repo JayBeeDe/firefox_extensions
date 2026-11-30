@@ -2,11 +2,12 @@
     "manifest_version": 3,
     "name": "Copy as Markdown Link",
     "version": "0.0",
-    "description": "Copies the current tab's URL and title as a Markdown/Jira/HTML link to the clipboard.",
+    "description": "Copies the current tab's URL and title as a Markdown/Jira/HTML/RichText link to the clipboard.",
     "author": "JayBeeDe",
     "browser_specific_settings": {
         "gecko": {
             "id": "@copy-as-markdown-link",
+            "strict_min_version": "140.0",
             "data_collection_permissions": {
                 "required": [
                     "none"
@@ -70,6 +71,15 @@
                 "linux": "Ctrl+Alt+H"
             },
             "description": "Copy the current tab's URL and title as HTML link."
+        },
+        "copy-richtext-link": {
+            "suggested_key": {
+                "default": "Ctrl+Alt+G",
+                "windows": "Ctrl+Alt+G",
+                "mac": "Command+Alt+G",
+                "linux": "Ctrl+Alt+G"
+            },
+            "description": "Copy the current tab's URL and title as RichText link."
         }
     },
     "icons": {
